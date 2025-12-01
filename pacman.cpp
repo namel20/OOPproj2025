@@ -77,6 +77,61 @@ void Pacman::movePacman(sf::Keyboard::Key key) {
             if (newX >= 334 && newX + p.moverRect.width <= 844 && newY < 149) {
                 hitBoundary = true;
             }
+        } else if (currentLevel == 3) {
+            // Level 3: enforce solid top walls for Start Box, Finish Box, and Middle Play Area
+            int pacWidth  = p.moverRect.width;
+            int pacHeight = p.moverRect.height;
+
+            // Start Box: (215,254) to (319,394)
+            int startLeft = 215;
+            int startTop  = 254;
+            int startRight = 319;
+
+            // Finish Box: (865,254) to (959,394)
+            int finishLeft = 865;
+            int finishTop  = 254;
+
+            // Middle Play Area: (334,149) to (844,502)
+            int playLeft   = 334;
+            int playTop    = 149;
+            int playRight  = 844;
+
+            // If Pac-Man is inside Start Box, prevent leaving through the top
+            if (p.moverRect.left + pacWidth > startLeft &&
+                p.moverRect.left < startRight &&
+                p.moverRect.top >= startTop &&
+                newY < startTop) {
+                hitBoundary = true;
+            }
+
+            // If Pac-Man is inside Finish Box, prevent leaving through the top
+            if (p.moverRect.left + pacWidth > finishLeft &&
+                p.moverRect.left < finishLeft + pacWidth &&
+                p.moverRect.top >= finishTop &&
+                newY < finishTop) {
+                hitBoundary = true;
+            }
+
+            // If Pac-Man is in the middle play area (not in a box), he cannot cross the top boundary (y = 149)
+            bool inStartBox =
+                (p.moverRect.left + pacWidth > startLeft &&
+                 p.moverRect.left < startRight &&
+                 p.moverRect.top + pacHeight > startTop &&
+                 p.moverRect.top < startTop + (394 - 254));
+
+            bool inFinishBox =
+                (p.moverRect.left + pacWidth > finishLeft &&
+                 p.moverRect.left < finishLeft + (959 - 865) &&
+                 p.moverRect.top + pacHeight > finishTop &&
+                 p.moverRect.top < finishTop + (394 - 254));
+
+            bool inPlayAreaHoriz =
+                (p.moverRect.left + pacWidth > playLeft &&
+                 p.moverRect.left < playRight);
+
+            if (!inStartBox && !inFinishBox && inPlayAreaHoriz && newY < playTop) {
+                hitBoundary = true;
+            }
         }
         
         if (hitBoundary) {
@@ -109,6 +164,61 @@ void Pacman::movePacman(sf::Keyboard::Key key) {
             // Middle Play Area bottom boundary (y=502) - hard wall
             // Only block if in play area (between Start Box and Finish Box)
             if (newX >= 334 && newX + p.moverRect.width <= 844 && newY + p.moverRect.height > 502) {
+                hitBoundary = true;
+            }
+        } else if (currentLevel == 3) {
+            // Level 3: enforce solid bottom walls for Start Box, Finish Box, and Middle Play Area
+            int pacWidth  = p.moverRect.width;
+            int pacHeight = p.moverRect.height;
+
+            // Start Box: (215,254) to (319,394)
+            int startLeft   = 215;
+            int startBottom = 394;
+            int startRight  = 319;
+
+            // Finish Box: (865,254) to (959,394)
+            int finishLeft   = 865;
+            int finishBottom = 394;
+
+            // Middle Play Area: (334,149) to (844,502)
+            int playLeft   = 334;
+            int playBottom = 502;
+
+            // If Pac-Man is inside Start Box, prevent leaving through the bottom
+            if (p.moverRect.left + pacWidth > startLeft &&
+                p.moverRect.left < startRight &&
+                p.moverRect.top + pacHeight <= startBottom &&
+                newY + pacHeight > startBottom) {
+                hitBoundary = true;
+            }
+
+            // If Pac-Man is inside Finish Box, prevent leaving through the bottom
+            if (p.moverRect.left + pacWidth > finishLeft &&
+                p.moverRect.left < finishLeft + (959 - 865) &&
+                p.moverRect.top + pacHeight <= finishBottom &&
+                newY + pacHeight > finishBottom) {
+                hitBoundary = true;
+            }
+
+            // If Pac-Man is in the middle play area (not in a box), he cannot cross the bottom boundary (y = 502)
+            bool inStartBox =
+                (p.moverRect.left + pacWidth > startLeft &&
+                 p.moverRect.left < startRight &&
+                 p.moverRect.top + pacHeight > (startBottom - (394 - 254)) &&
+                 p.moverRect.top < startBottom);
+
+            bool inFinishBox =
+                (p.moverRect.left + pacWidth > finishLeft &&
+                 p.moverRect.left < finishLeft + (959 - 865) &&
+                 p.moverRect.top + pacHeight > (finishBottom - (394 - 254)) &&
+                 p.moverRect.top < finishBottom);
+
+            bool inPlayAreaHoriz =
+                (p.moverRect.left + pacWidth > playLeft &&
+                 p.moverRect.left < 844);
+
+            if (!inStartBox && !inFinishBox && inPlayAreaHoriz &&
+                newY + pacHeight > playBottom) {
                 hitBoundary = true;
             }
         }
@@ -185,6 +295,71 @@ void Pacman::movePacman(sf::Keyboard::Key key) {
                     hitBoundary = true;
                 }
             }
+        } else if (currentLevel == 3) {
+            // Level 3: handle Start Box right wall (with opening),
+            // Finish Box left wall (with opening), and Middle Play Area right boundary
+            int pacTop    = p.moverRect.top;
+            int pacBottom = p.moverRect.top + p.moverRect.height;
+            int pacWidth  = p.moverRect.width;
+
+            // --- Start Box right wall ---
+            // Start Box: (215,254) to (319,394)
+            // Opening on right side: x = 324, y from 304 to 350
+            int startBoxRightWallX = 324;
+            int startOpeningTop    = 304;
+            int startOpeningBottom = 350;
+
+            // If crossing the Start Box right wall from inside to outside
+            if (p.moverRect.left + pacWidth <= startBoxRightWallX &&
+                p.moverRect.left >= 215 &&
+                pacTop >= 254 && pacBottom <= 394 &&
+                newX + pacWidth > startBoxRightWallX) {
+
+                bool overlapsOpening =
+                    !(pacBottom <= startOpeningTop || pacTop >= startOpeningBottom);
+
+                if (!overlapsOpening) {
+                    hitBoundary = true;
+                }
+            }
+
+            // --- Finish Box left wall ---
+            // Finish Box: (865,254) to (959,394)
+            // Opening on left side: x = 854, y from 304 to 350
+            int finishWallX        = 854;
+            int finishOpeningTop   = 304;
+            int finishOpeningBottom= 350;
+
+            // Entering Finish Box from the left must go through opening only
+            if (p.moverRect.left + pacWidth <= finishWallX &&
+                newX + pacWidth > finishWallX) {
+
+                bool overlapsOpening =
+                    !(pacBottom <= finishOpeningTop || pacTop >= finishOpeningBottom);
+
+                if (!overlapsOpening) {
+                    hitBoundary = true;
+                }
+            }
+
+            // --- Middle Play Area right boundary ---
+            // Middle Play Area: (334,149) to (844,502)
+            int playRight = 844;
+
+            // If in the play area and trying to cross x = 844, allow only
+            // when aligned with the Finish Box opening band (y 304..350)
+            if (p.moverRect.left < playRight &&
+                newX + pacWidth > playRight) {
+
+                int openingTop    = 304;
+                int openingBottom = 350;
+                bool overlapsOpening =
+                    !(pacBottom <= openingTop || pacTop >= openingBottom);
+
+                if (!overlapsOpening) {
+                    hitBoundary = true;
+                }
+            }
         }
         
         if (hitBoundary) {
@@ -239,6 +414,59 @@ void Pacman::movePacman(sf::Keyboard::Key key) {
                 
                 // If Pac-Man's vertical position doesn't overlap with opening, block movement
                 if (pacBottom <= openingTop || pacTop >= openingBottom) {
+                    hitBoundary = true;
+                }
+            }
+        } else if (currentLevel == 3) {
+            // Level 3: block solid sides of Start/Finish boxes for left movement
+            // and enforce Middle Play Area left boundary, with only the Start Box opening as a passage
+            int pacTop    = p.moverRect.top;
+            int pacBottom = p.moverRect.top + p.moverRect.height;
+            int pacWidth  = p.moverRect.width;
+
+            // Start Box: (215,254) to (319,394)
+            int startLeft   = 215;
+            int startRight  = 319;
+            int startTop    = 254;
+            int startBottom = 394;
+
+            // If inside Start Box, prevent crossing left wall
+            if (p.moverRect.left >= startLeft &&
+                p.moverRect.left < startRight &&
+                pacTop >= startTop && pacBottom <= startBottom &&
+                newX < startLeft) {
+                hitBoundary = true;
+            }
+
+            // Finish Box: (865,254) to (959,394)
+            int finishLeft   = 865;
+            int finishRight  = 959;
+            int finishTop    = 254;
+            int finishBottom = 394;
+
+            // If inside Finish Box, prevent crossing left wall (cannot exit through solid wall)
+            if (p.moverRect.left >= finishLeft &&
+                p.moverRect.left < finishRight &&
+                pacTop >= finishTop && pacBottom <= finishBottom &&
+                newX < finishLeft) {
+                hitBoundary = true;
+            }
+
+            // --- Middle Play Area left boundary ---
+            // Middle Play Area: (334,149) to (844,502)
+            int playLeft = 334;
+
+            // Pac-Man cannot cross x = 334 from right to left, except where aligned
+            // with the Start Box opening band (y 304..350)
+            if (p.moverRect.left > playLeft &&
+                newX < playLeft) {
+
+                int openingTop    = 304;
+                int openingBottom = 350;
+                bool overlapsOpening =
+                    !(pacBottom <= openingTop || pacTop >= openingBottom);
+
+                if (!overlapsOpening) {
                     hitBoundary = true;
                 }
             }
@@ -313,5 +541,22 @@ void Pacman::resetLevel2()
     int randomX = startBoxLeft + (rand() % (startBoxRight - startBoxLeft - pacmanWidth + 1));
     int randomY = startBoxTop + (rand() % (startBoxBottom - startBoxTop - pacmanHeight + 1));
     
+    p = {{305,174,37,40}, {randomX, randomY, pacmanWidth, pacmanHeight}};
+}
+
+// Level 3 starting position for Pacman - random spawn in Level 3 Start Box
+// Start Box: (215,254) to (319,394)
+void Pacman::resetLevel3()
+{
+    int startBoxLeft = 215;
+    int startBoxTop = 254;
+    int startBoxRight = 319;
+    int startBoxBottom = 394;
+    int pacmanWidth = 30;
+    int pacmanHeight = 30;
+
+    int randomX = startBoxLeft + (rand() % (startBoxRight - startBoxLeft - pacmanWidth + 1));
+    int randomY = startBoxTop + (rand() % (startBoxBottom - startBoxTop - pacmanHeight + 1));
+
     p = {{305,174,37,40}, {randomX, randomY, pacmanWidth, pacmanHeight}};
 }

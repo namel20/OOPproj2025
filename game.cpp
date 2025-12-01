@@ -474,7 +474,7 @@ enemies.push_back(&purpleref2);
             level3.drawObjects(gWindow, assets, enemies, pacref, dotref, deathref, mainscreen);
             
             // Check death limit continuously - reset immediately if exceeded
-            int deathLimit = 8; // Level 3 death limit (can be customized)
+            int deathLimit = 10; // Level 3 death limit
             if (death.valueget() > deathLimit && !showDeathLimitMessage && variable == 0)
             {
                 variable = 1; // Freeze to show message
@@ -491,7 +491,7 @@ enemies.push_back(&purpleref2);
             }
             
             // Check if Level 3 is complete
-            if (dot.scoregetter() == 15 && dot.checkvalgetter() == 1 && variable == 0)
+            if (dot.scoregetter() == 20 && dot.checkvalgetter() == 1 && variable == 0)
             {
                 // Check death limit for Level 3 completion
                 if (death.valueget() <= deathLimit)

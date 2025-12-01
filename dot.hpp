@@ -18,6 +18,7 @@ class Dot
         void initializeDots();
         void initializeLevel1Dots(); // Initialize dots for Level 1
         void initializeLevel2Dots(); // Initialize dots for Level 2
+        void initializeLevel3Dots(); // Initialize dots for Level 3
         int drawDot(sf::RenderWindow* window, sf::Texture* assets, Pacman& pac);
         int scoregetter();
         int checkvalgetter();

@@ -136,6 +136,65 @@ void Dot::initializeLevel2Dots()
     checkval = 0;
 }
 
+void Dot::initializeLevel3Dots()
+{
+    // Level 3 - 20 dots inside the middle play area
+    // Middle Play Area: (334,149) to (844,502)
+    int playAreaLeft = 334;
+    int playAreaTop = 149;
+    int playAreaRight = 844;
+    int playAreaBottom = 502;
+    int dotSize = 20;
+
+    dots.clear();
+
+    // Helper lambda to add a dot
+    auto addDot = [&](int x, int y) {
+        dots.push_back({{394, 185, 18, 18}, {x, y, dotSize, dotSize}});
+    };
+
+    // 5 dots that were in the CENTER are now relocated to the TOP-RIGHT corner
+    // Place them near (but inside) the top-right of the play area
+    int movedTrBaseX = playAreaRight - 120; // a bit further left than the existing TR cluster
+    int movedTrBaseY = playAreaTop + 60;    // slightly lower than the top edge
+    addDot(movedTrBaseX,      movedTrBaseY);
+    addDot(movedTrBaseX + 40, movedTrBaseY);
+    addDot(movedTrBaseX + 80, movedTrBaseY);
+    addDot(movedTrBaseX + 20, movedTrBaseY + 40);
+    addDot(movedTrBaseX + 60, movedTrBaseY + 40);
+
+    // 5 dots in the TOP-RIGHT corner (well inside the corner)
+    int trBaseX = playAreaRight - 80;  // leave margin from right boundary
+    int trBaseY = playAreaTop + 40;    // leave margin from top boundary
+    addDot(trBaseX - 40, trBaseY);
+    addDot(trBaseX,      trBaseY);
+    addDot(trBaseX - 20, trBaseY + 30);
+    addDot(trBaseX + 20, trBaseY + 30);
+    addDot(trBaseX,      trBaseY + 60);
+
+    // 5 dots in the BOTTOM-LEFT corner
+    int blBaseX = playAreaLeft + 40;   // margin from left boundary
+    int blBaseY = playAreaBottom - 80; // margin from bottom boundary
+    addDot(blBaseX,      blBaseY);
+    addDot(blBaseX + 40, blBaseY);
+    addDot(blBaseX - 20, blBaseY - 30);
+    addDot(blBaseX + 20, blBaseY - 30);
+    addDot(blBaseX,      blBaseY - 60);
+
+    // 5 dots in the BOTTOM-RIGHT corner
+    int brBaseX = playAreaRight - 80;  // margin from right boundary
+    int brBaseY = playAreaBottom - 80; // margin from bottom boundary
+    addDot(brBaseX - 40, brBaseY);
+    addDot(brBaseX,      brBaseY);
+    addDot(brBaseX - 20, brBaseY - 30);
+    addDot(brBaseX + 20, brBaseY - 30);
+    addDot(brBaseX,      brBaseY - 60);
+
+    score = 0; // Reset score when switching levels
+    flag = false;
+    checkval = 0;
+}
+
 int Dot::drawDot(sf::RenderWindow* window, sf::Texture* assets, Pacman& pac) 
 {
     for (auto& dot : dots) {
@@ -159,39 +218,50 @@ int Dot::drawDot(sf::RenderWindow* window, sf::Texture* assets, Pacman& pac)
         Game a;
 
         // Win condition check
-        // TODO: Update Level 2 win condition coordinates below
-        // Level 1: x > 788 && y > 420, score == 9
-        // Level 2: x > ??? && y > ???, score == 15
         bool winConditionMet = false;
-        int requiredScore = 9; // Default to Level 1
-        
-        // Check if Level 2 (15 dots total means Level 2)
-        if (dots.size() >= 15) {
+        int requiredScore = 0;
+
+        int level = Pacman::getLevel();
+        int pacX = pac.pacgetter().moverRect.left;
+        int pacY = pac.pacgetter().moverRect.top;
+        int pacWidth = pac.pacgetter().moverRect.width;
+        int pacHeight = pac.pacgetter().moverRect.height;
+
+        if (level == 1) {
+            // Level 1: 9 dots, reach bottom-right area
+            requiredScore = 9;
+            winConditionMet = (pacX > 788 && pacY > 420);
+        } else if (level == 2) {
+            // Level 2: 15 dots, Pac-Man must be inside Level 2 Finish Box
             requiredScore = 15;
-            // Level 2 win condition - Pac-Man must be inside Finish Box
-            // Finish Box: (860,164) to (1005,510)
+            // Finish Box Level 2: (860,164) to (1005,510)
             int finishBoxLeft = 860;
             int finishBoxTop = 164;
             int finishBoxRight = 1005;
             int finishBoxBottom = 510;
-            int pacX = pac.pacgetter().moverRect.left;
-            int pacY = pac.pacgetter().moverRect.top;
-            int pacWidth = pac.pacgetter().moverRect.width;
-            int pacHeight = pac.pacgetter().moverRect.height;
-            
-            // Check if Pac-Man is inside Finish Box
+
             winConditionMet = (pacX >= finishBoxLeft && 
-                              pacX + pacWidth <= finishBoxRight &&
-                              pacY >= finishBoxTop && 
-                              pacY + pacHeight <= finishBoxBottom);
-        } else {
-            // Level 1 win condition
-            winConditionMet = (pac.pacgetter().moverRect.left > 788 && pac.pacgetter().moverRect.top > 420);
+                               pacX + pacWidth <= finishBoxRight &&
+                               pacY >= finishBoxTop && 
+                               pacY + pacHeight <= finishBoxBottom);
+        } else if (level == 3) {
+            // Level 3: 20 dots, Pac-Man must be inside Level 3 Finish Box
+            requiredScore = 20;
+            // Finish Box Level 3: (865,254) to (959,394)
+            int finishBoxLeft = 865;
+            int finishBoxTop = 254;
+            int finishBoxRight = 959;
+            int finishBoxBottom = 394;
+
+            winConditionMet = (pacX >= finishBoxLeft && 
+                               pacX + pacWidth <= finishBoxRight &&
+                               pacY >= finishBoxTop && 
+                               pacY + pacHeight <= finishBoxBottom);
         }
 
         if(flag!=true)
         {
-            if (winConditionMet && score == requiredScore)
+            if (requiredScore > 0 && winConditionMet && score == requiredScore)
             {
                 flag=true;
                 checkval=1;

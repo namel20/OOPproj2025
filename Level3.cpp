@@ -6,10 +6,10 @@ using namespace std;
 
 void Level3::initializeLevel3(std::vector<Enemy*>& enemies, Pacman& pac, Dot& dot)
 {
-    // Reset Pacman to Level 3 starting position (using Level 2 reset for now - can be customized)
-    pac.resetLevel2();
+    // Reset Pacman to Level 3 starting position (inside Level 3 Start Box)
+    pac.resetLevel3();
     
-    // For now, use Level 2 play area - can be customized later
+    // Level 3 middle play area (ghosts + dots)
     int playAreaLeft = 334;
     int playAreaTop = 149;
     int playAreaRight = 844;
@@ -167,8 +167,8 @@ void Level3::initializeLevel3(std::vector<Enemy*>& enemies, Pacman& pac, Dot& do
         }
     }
     
-    // Initialize Level 3 dots (using Level 2 dots for now - can be customized)
-    dot.initializeLevel2Dots();
+    // Initialize Level 3 dots (20 dots inside middle play area)
+    dot.initializeLevel3Dots();
     
     initialized = true;
 }
@@ -202,7 +202,8 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
 
         if (Red* redEnemy = dynamic_cast<Red*>(enemy)) {
             if (pac.pacgetter().checkCollision(redEnemy->redgetter())) {
-                pac.resetLevel2(); // Reset to Start Box
+                // Level 3: respawn Pac-Man in Level 3 Start Box
+                pac.resetLevel3();
                 cout<<"Red collision"<<endl;
                 ++death;
                 death.display();
@@ -211,7 +212,7 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
 
         if (Blue* BlueEnemy = dynamic_cast<Blue*>(enemy)) {
             if (pac.pacgetter().checkCollision(BlueEnemy->Bluegetter())) {
-                pac.resetLevel2(); // Reset to Start Box
+                pac.resetLevel3();
                 cout<<"Blue collision"<<endl;
                 ++death;
                 death.display();
@@ -220,7 +221,7 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
 
         if (Orange* OrangeEnemy = dynamic_cast<Orange*>(enemy)) {
             if (pac.pacgetter().checkCollision(OrangeEnemy->Orangegetter())) {
-                pac.resetLevel2(); // Reset to Start Box
+                pac.resetLevel3();
                 cout<<"Orange collision"<<endl;
                 ++death;
                 death.display();
@@ -229,7 +230,7 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
 
         if (Pink* PinkEnemy = dynamic_cast<Pink*>(enemy)) {
             if (pac.pacgetter().checkCollision(PinkEnemy->pinkgetter())) {
-                pac.resetLevel2(); // Reset to Start Box
+                pac.resetLevel3();
                 cout<<"Pink collision"<<endl;
                 ++death;
                 death.display();
@@ -238,7 +239,7 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
 
         if (Purple* PurpleEnemy = dynamic_cast<Purple*>(enemy)) {
             if (pac.pacgetter().checkCollision(PurpleEnemy->purplegetter())) {
-                pac.resetLevel2(); // Reset to Start Box
+                pac.resetLevel3();
                 cout<<"Purple collision"<<endl;
                 ++death;
                 death.display();
@@ -253,7 +254,7 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
     Game a;
     if (mainscreen == true)
     {
-        string scoreText = "SCORE: " + to_string(dot.scoregetter()) + "/15"; // Can be customized for Level 3
+        string scoreText = "SCORE: " + to_string(dot.scoregetter()) + "/20"; // Level 3 has 20 dots
         string deathText = "DEATHS: " + to_string(death.valueget());
         
         a.renderText(window, scoreText, 20, SCREEN_HEIGHT - 80);

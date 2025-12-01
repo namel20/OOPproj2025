@@ -37,7 +37,9 @@ void Enemy::drawEnemy(sf::RenderWindow* window, sf::Texture* assets)
     int level = Pacman::getLevel();
     if (level == 1) {
         moveLevel1();
-    } else if (level == 2) {
+    } else if (level == 2 || level == 3) {
+        // Levels 2 and 3 share the same middle play-area boundaries.
+        // Ghosts bounce inside the rectangle and never cross it.
         moveLevel2();
     }
 }
