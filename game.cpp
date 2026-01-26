@@ -14,192 +14,79 @@
 #include <string>
 #include "Level2.hpp"
 #include "Level3.hpp"
+
 bool Game::init()
 {
-	//Initialization flag
-	bool success = true;
+    //Initialization flag
+    bool success = true;
 
-	//Create window
-	gWindow = new sf::RenderWindow(sf::VideoMode(SCREEN_WIDTH, SCREEN_HEIGHT), "PacMan Pursuit");
-	if( gWindow == nullptr )
-	{
-		printf( "Window could not be created!\n" );
-		success = false;
-	}
+    //Create window
+    gWindow = new sf::RenderWindow(sf::VideoMode(SCREEN_WIDTH, SCREEN_HEIGHT), "PacMan Pursuit");
+    if( gWindow == nullptr )
+    {
+        printf( "Window could not be created!\n" );
+        success = false;
+    }
 
-	return success;
+    return success;
 }
 
 bool Game::loadMedia()
 {
-	//Loading success flag
-	bool success = true;
-	
+    //Loading success flag
+    bool success = true;
+    
     gTexture = loadTexture("./assets/welcome.jpg");
-	if(gTexture == nullptr)
+    if(gTexture == nullptr)
     {
         printf("Unable to load welcome image!\n");
         success = false;
     }
-	else
-	{
-		gSprite.setTexture(*gTexture);
-	}
-	return success;
+    else
+    {
+        gSprite.setTexture(*gTexture);
+    }
+    return success;
 }
-
 
 void Game::close()
 {
-	//Free loaded images
-	if(assets != nullptr)
-	{
-		delete assets;
-		assets = nullptr;
-	}
-	if(gTexture != nullptr)
-	{
-		delete gTexture;
-		gTexture = nullptr;
-	}
-	
-	//Destroy window
-	if(gWindow != nullptr)
-	{
-		delete gWindow;
-		gWindow = nullptr;
-	}
+    //Free loaded images
+    if(assets != nullptr)
+    {
+        delete assets;
+        assets = nullptr;
+    }
+    if(gTexture != nullptr)
+    {
+        delete gTexture;
+        gTexture = nullptr;
+    }
+    
+    //Destroy window
+    if(gWindow != nullptr)
+    {
+        delete gWindow;
+        gWindow = nullptr;
+    }
 }
 
 sf::Texture* Game::loadTexture( std::string path )
 {
-	//The final texture
-	sf::Texture* newTexture = new sf::Texture();
+    //The final texture
+    sf::Texture* newTexture = new sf::Texture();
 
-	//Load image at specified path
-	if( !newTexture->loadFromFile( path ) )
-	{
-		printf( "Unable to load image %s!\n", path.c_str() );
-		delete newTexture;
-		return nullptr;
-	}
+    //Load image at specified path
+    if( !newTexture->loadFromFile( path ) )
+    {
+        printf( "Unable to load image %s!\n", path.c_str() );
+        delete newTexture;
+        return nullptr;
+    }
 
-	return newTexture;
+    return newTexture;
 }
 
-// void Game::run( )
-// {
-// 	bool quit = false;
-// 	sf::Event e;
-// 	bool mainscreen=false; //will be true when the game moves from the start screen to the main screen
-
-// 	//adjusting fps
-// 	const int targetFPS = 60;
-//     sf::Clock clock;
-//     sf::Time timePerFrame = sf::seconds(1.0f / targetFPS);
-
-// 	BackgroundMusic BGM("./music/startup music.wav");
-//     BGM.play(-1);
-
-// 	Pacman pacman;
-// 	Pink pink;
-// 	Purple purple;
-// 	Red red;
-// 	Dot dot;
-// 	Orange orange;
-// 	Blue blue;
-// 	Level1 level1;
-// 	Pacman &pacref = pacman;
-// 	Pink &pinkref=pink;
-// 	Dot &dotref=dot;
-// 	Red &redref=red;
-// 	Purple &purpleref=purple;
-// 	Blue &blueref=blue;
-// 	Orange &orangeref=orange;
-// 	Death death ;
-// 	Death &deathref= death;
-
-// 	//initializing vector with enemy objects
-// 	std::vector<Enemy*> enemies;
-//     enemies.push_back(&redref);
-//     enemies.push_back(&orangeref);
-//     enemies.push_back(&pinkref);
-//     enemies.push_back(&purpleref);
-//     enemies.push_back(&blueref);
-
-// 	int variable=0;
-
-// 	sf::Sprite backgroundSprite;
-
-// 	while( gWindow->isOpen() && !quit )
-// 	{
-// 		sf::Time frameStart = clock.getElapsedTime();
-// 		//Handle events on queue
-// 		while( gWindow->pollEvent( e ) )
-// 		{
-// 			//User requests quit
-// 			if( e.type == sf::Event::Closed )
-// 			{
-// 				quit = true;
-// 				gWindow->close();
-// 			}
-
-// 			if(e.type == sf::Event::MouseButtonPressed){
-// 				if(assets != nullptr) delete assets;
-// 				assets = loadTexture("./assets/elements.png");
-// 				if(gTexture != nullptr) delete gTexture;
-// 				gTexture = loadTexture("./assets/level1.jpeg");
-// 				if(gTexture != nullptr)
-// 				{
-// 					backgroundSprite.setTexture(*gTexture);
-// 				}
-// 				mainscreen=true;
-// 			}
-// 			// Handle keyboard input for moving pacman
-//             if (e.type == sf::Event::KeyPressed) 
-// 			{
-// 				if (variable==0)
-// 				{
-// 				pacman.movePacman(e.key.code);
-// 				}
-
-// 				else
-// 				{
-// 					pacman.freezepacman(e.key.code);
-// 				}
-// 			}
-			
-// 		}
-
-// 		gWindow->clear();
-		
-// 		// Draw background
-// 		if(mainscreen && gTexture != nullptr)
-// 		{
-// 			gWindow->draw(backgroundSprite);
-// 		}
-// 		else if(!mainscreen && gTexture != nullptr)
-// 		{
-// 			gWindow->draw(gSprite);
-// 		}
-
-// 		level1.drawObjects(gWindow, assets, enemies, pacref,dotref,deathref,mainscreen);
-
-// 		if (dot.scoregetter() == 9 && dot.checkvalgetter()==1)
-// 		{
-// 			variable=1;
-// 		}
-//     	gWindow->display();
-		
-// 		sf::Time frameTime = clock.getElapsedTime() - frameStart;
-
-//         // Cap the frame rate to achieve the desired fps
-//         if (timePerFrame > frameTime) {
-//             sf::sleep(timePerFrame - frameTime);
-//         }
-// 		clock.restart();
-// 	}
-// }
 void Game::run( )
 {
     bool quit = false;
@@ -241,29 +128,45 @@ void Game::run( )
     enemies.push_back(&purpleref);
     enemies.push_back(&blueref);
 
+    // Additional ghosts
+    Pink pink2;
+    Purple purple2;
+    Red red2;
 
-// Add these after your existing ghost declarations
-Pink pink2;
-Purple purple2;
-Red red2;
+    Pink &pinkref2 = pink2;
+    Purple &purpleref2 = purple2;
+    Red &redref2 = red2;
 
-// Add references
-Pink &pinkref2 = pink2;
-Purple &purpleref2 = purple2;
-Red &redref2 = red2;
+    enemies.push_back(&redref2);
+    enemies.push_back(&pinkref2);
+    enemies.push_back(&purpleref2);
 
-// Add to enemies vector
-enemies.push_back(&redref2);
-enemies.push_back(&pinkref2);
-enemies.push_back(&purpleref2);
-
+    // Initialize extra ghost positions for Level 1
+    pink2.resetLevel1();
+    purple2.resetLevel1();
+    red2.resetLevel1();
 
     int variable = 0;
-    int currentLevel = 1; // Track current level (1 or 2)
+    int currentLevel = 1; // Track current level (1, 2 or 3)
     sf::Sprite backgroundSprite;
     bool showDeathLimitMessage = false; // Flag to show death limit exceeded message
     int messageDisplayFrames = 0; // Counter for message display duration
-    
+
+    // NEW: Game Win screen (Level 3 victory)
+    bool gameWon = false;
+    sf::Texture gameOverTexture;
+    sf::Sprite gameOverSprite;
+    bool gameOverTextureLoaded = false;
+    if (gameOverTexture.loadFromFile("./assets/gameover.jpeg"))
+    {
+        gameOverSprite.setTexture(gameOverTexture);
+        float scaleX = static_cast<float>(SCREEN_WIDTH) / gameOverTexture.getSize().x;
+        float scaleY = static_cast<float>(SCREEN_HEIGHT) / gameOverTexture.getSize().y;
+        gameOverSprite.setScale(scaleX, scaleY);
+        gameOverSprite.setPosition(0.f, 0.f);
+        gameOverTextureLoaded = true;
+    }
+
     // Helper function to reset Level 1 enemies to starting positions
     auto resetLevel1Enemies = [&]() {
         for (auto enemy : enemies) {
@@ -297,7 +200,7 @@ enemies.push_back(&purpleref2);
                 gWindow->close();
             }
 
-            if(e.type == sf::Event::MouseButtonPressed && !mainscreen){
+            if (e.type == sf::Event::MouseButtonPressed && !mainscreen && !gameWon){
                 // Start Level 1
                 if(assets != nullptr) delete assets;
                 assets = loadTexture("./assets/elements.png");
@@ -315,24 +218,52 @@ enemies.push_back(&purpleref2);
                 pacref.pacresetter(pacref.pacgetter());
                 Pacman::setLevel(1); // Set boundaries for Level 1
                 death.reset(); // Reset death counter for new level attempt
+                resetLevel1Enemies();
+                gameWon = false;
             }
             
-            if (e.type == sf::Event::KeyPressed) 
+            if (!gameWon)
             {
-                if (variable == 0)
+                if (e.type == sf::Event::KeyPressed) 
                 {
-                    pacman.movePacman(e.key.code);
+                    if (variable == 0)
+                    {
+                        pacman.handleKeyPress(e.key.code);
+                    }
+                    else
+                    {
+                        pacman.freezepacman(e.key.code);
+                    }
                 }
-                else
+                if (e.type == sf::Event::KeyReleased)
                 {
-                    pacman.freezepacman(e.key.code);
+                    pacman.handleKeyRelease(e.key.code);
                 }
             }
         }
 
+        // Smooth movement update (only when not frozen or showing messages or win screen)
+        if (!gameWon && variable == 0 && !showDeathLimitMessage)
+        {
+            pacman.updateMovement();
+        }
+
         gWindow->clear();
         
-        // Draw background
+        // Draw background or win screen
+        if (gameWon && gameOverTextureLoaded)
+        {
+            gWindow->draw(gameOverSprite);
+            gWindow->display();
+
+            sf::Time frameTime = clock.getElapsedTime() - frameStart;
+            if (timePerFrame > frameTime) {
+                sf::sleep(timePerFrame - frameTime);
+            }
+            clock.restart();
+            continue;
+        }
+
         if(mainscreen && gTexture != nullptr)
         {
             gWindow->draw(backgroundSprite);
@@ -389,8 +320,8 @@ enemies.push_back(&purpleref2);
             if (showDeathLimitMessage)
             {
                 Game a;
-                int deathLimit = (currentLevel == 2) ? 8 : 5;
-                std::string message = "Too many deaths! Replay level (Max: " + std::to_string(deathLimit) + ")";
+                int deathLimitMsg = (currentLevel == 2) ? 8 : 5;
+                std::string message = "Too many deaths! Replay level (Max: " + std::to_string(deathLimitMsg) + ")";
                 a.renderText(gWindow, message, 400, 300);
             }
             
@@ -422,7 +353,8 @@ enemies.push_back(&purpleref2);
                     messageDisplayFrames = 120; // Show message for ~2 seconds at 60 FPS
                 }
             }
-        } else if (currentLevel == 2) {
+        } 
+        else if (currentLevel == 2) {
             level2.drawObjects(gWindow, assets, enemies, pacref, dotref, deathref, mainscreen);
             
             // Check death limit continuously - reset immediately if exceeded
@@ -470,7 +402,8 @@ enemies.push_back(&purpleref2);
                     messageDisplayFrames = 120; // Show message for ~2 seconds at 60 FPS
                 }
             }
-        } else if (currentLevel == 3) {
+        } 
+        else if (currentLevel == 3) {
             level3.drawObjects(gWindow, assets, enemies, pacref, dotref, deathref, mainscreen);
             
             // Check death limit continuously - reset immediately if exceeded
@@ -496,7 +429,9 @@ enemies.push_back(&purpleref2);
                 // Check death limit for Level 3 completion
                 if (death.valueget() <= deathLimit)
                 {
-                    variable = 1; // Freeze Level 3 - game complete
+                    // Win the game: show win screen
+                    variable = 1;   // freeze
+                    gameWon = true; // trigger win image
                 }
                 else
                 {
@@ -575,7 +510,7 @@ void Game::renderText(sf::RenderWindow* window, const std::string& text, int x, 
     sf::Text textObj;
     textObj.setFont(font);
     textObj.setString(text);
-    textObj.setCharacterSize(30);  // Increased size for better visibility
+    textObj.setCharacterSize(30);             // Increased size for better visibility
     textObj.setFillColor(sf::Color::Yellow);  // Yellow color for better visibility
     textObj.setOutlineColor(sf::Color::Black);  // Black outline for contrast
     textObj.setOutlineThickness(2);

@@ -3,6 +3,26 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 using namespace std;
+Level3::Level3() : 
+    bomb1(sf::IntRect(0, 0, 64, 64),     // src rectangle for bomb1
+          sf::IntRect(400, 200, 32, 32), // START position 1
+          Enemy::Axis::Horizontal,       // axis - bomb1 moves HORIZONTALLY
+          0,                             // level1Min
+          0,                             // level1Max
+          3),                            // MEDIUM speed
+    bomb2(sf::IntRect(0, 0, 64, 64),     // src rectangle for bomb2
+          sf::IntRect(700, 400, 32, 32), // START position 2 (different from bomb1)
+          Enemy::Axis::Vertical,         // axis - bomb2 moves VERTICALLY
+          0,                             // level1Min
+          0,                             // level1Max
+          3)                             // MEDIUM speed
+{
+    std::cout << "Level3: Two moving bombs constructor called!" << std::endl;
+    std::cout << "Bomb1 at: (" << bomb1.Bombgetter().moverRect.left << ", " 
+              << bomb1.Bombgetter().moverRect.top << ") moving HORIZONTALLY" << std::endl;
+    std::cout << "Bomb2 at: (" << bomb2.Bombgetter().moverRect.left << ", " 
+              << bomb2.Bombgetter().moverRect.top << ") moving VERTICALLY" << std::endl;
+}
 
 void Level3::initializeLevel3(std::vector<Enemy*>& enemies, Pacman& pac, Dot& dot)
 {
@@ -169,7 +189,21 @@ void Level3::initializeLevel3(std::vector<Enemy*>& enemies, Pacman& pac, Dot& do
     
     // Initialize Level 3 dots (20 dots inside middle play area)
     dot.initializeLevel3Dots();
+    bomb1.resetLevel3();
+    bomb2.resetLevel3();
+    bomb1.Bombgetter().moverRect.left = 400;  // Left side
+    bomb1.Bombgetter().moverRect.top = 250;   // Middle vertically
+    // Bomb1 moves horizontally by default (set in constructor)
     
+    bomb2.Bombgetter().moverRect.left = 700;  // Right side  
+    bomb2.Bombgetter().moverRect.top = 300;   // Middle vertically
+    // Bomb2 moves vertically by default (set in constructor)
+    
+    std::cout << "=== LEVEL 3 MOVING BOMBS ===" << std::endl;
+    std::cout << "Bomb1: Starting at (" << bomb1.Bombgetter().moverRect.left << ", " 
+              << bomb1.Bombgetter().moverRect.top << ") moving HORIZONTALLY" << std::endl;
+    std::cout << "Bomb2: Starting at (" << bomb2.Bombgetter().moverRect.left << ", " 
+              << bomb2.Bombgetter().moverRect.top << ") moving VERTICALLY" << std::endl;
     initialized = true;
 }
 
@@ -246,6 +280,29 @@ void Level3::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
             }
         }
     }
+     bomb1.drawEnemy(window, assets);
+    bomb2.drawEnemy(window, assets);
+
+
+     if (pac.pacgetter().checkCollision(bomb1.Bombgetter())) {
+        cout << "BOMB 1 EXPLOSION! GAME OVER!" << endl;
+        // Set deaths to maximum to trigger game over screen
+        for (int i = death.valueget(); i <= 10; i++) {  // Level 3 death limit is 10
+            ++death;
+        }
+        death.display();
+    }
+    
+    // Check bomb2 collision
+    if (pac.pacgetter().checkCollision(bomb2.Bombgetter())) {
+        cout << "BOMB 2 EXPLOSION! GAME OVER!" << endl;
+        // Set deaths to maximum to trigger game over screen
+        for (int i = death.valueget(); i <= 10; i++) {  // Level 3 death limit is 10
+            ++death;
+        }
+        death.display();
+    }
+    
     
     // Draw dots
     dot.drawDot(window, assets, pac);

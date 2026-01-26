@@ -11,6 +11,8 @@ Pink::Pink()
         /*level1Max*/ 376,
         /*speed*/ 2)
 {
+    moverRect.width = 20;
+    moverRect.height = 20;
 }
 
 void Pink::resetLevel1()
@@ -48,4 +50,7 @@ void Pink::setLevel2Position(int x, int y)
     moverRect.left = x;
     moverRect.top = y;
     movingPositive = true; // Initialize direction
+}
+void Pink::resetLevel3() {
+    resetLevel2();  // Same as Level 2
 }

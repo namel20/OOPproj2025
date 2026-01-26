@@ -4,6 +4,19 @@
 #include <SFML/Graphics.hpp>
 using namespace std;
 
+
+Level2::Level2() : 
+    bomb(sf::IntRect(0, 0, 64, 64),     // src rectangle
+         sf::IntRect(600, 300, 32, 32), // mover rectangle
+         Enemy::Axis::Vertical,         // axis
+         0,                             // level1Min
+         0,                             // level1Max
+         2)                             // speed (same as ghosts)
+{
+    // Constructor
+     std::cout << "Level2: Bomb constructor called!" << std::endl;
+}
+
 void Level2::initializeLevel2(std::vector<Enemy*>& enemies, Pacman& pac, Dot& dot)
 {
     // Reset Pacman to Level 2 starting position
@@ -181,10 +194,16 @@ void Level2::initializeLevel2(std::vector<Enemy*>& enemies, Pacman& pac, Dot& do
     
     // Initialize Level 2 dots
     dot.initializeLevel2Dots();
+
+    bomb.resetLevel2();
+    std::cout << "Level2: Bomb initialized at position (" 
+              << bomb.Bombgetter().moverRect.left << ", " 
+              << bomb.Bombgetter().moverRect.top << ")" << std::endl;
+    
+    
     
     initialized = true;
 }
-
 void Level2::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vector<Enemy*>& enemies, Pacman& pac,Dot& dot,Death& death,bool mainscreen)
 {
     const int SCREEN_HEIGHT = 657;
@@ -258,6 +277,17 @@ void Level2::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
         }
     }
     
+    // FIX: MOVE BOMB CODE HERE - OUTSIDE THE ENEMY LOOP!
+    bomb.drawEnemy(window, assets);
+    if (pac.pacgetter().checkCollision(bomb.Bombgetter())) {
+        cout << "BOMB EXPLOSION! GAME OVER!" << endl;
+        // Set deaths to maximum (8) to trigger game over screen
+        for (int i = death.valueget(); i <= 8; i++) {
+            ++death;
+        }
+        death.display();
+    }
+    
     // Draw dots
     dot.drawDot(window, assets, pac);
 
@@ -271,8 +301,8 @@ void Level2::drawObjects(sf::RenderWindow* window, sf::Texture* assets,std::vect
         a.renderText(window, scoreText, 20, SCREEN_HEIGHT - 80);
         a.renderText(window, deathText, 20, SCREEN_HEIGHT - 40);
         
-        // Level indicator
-        string levelText = "LEVEL 2";
-        a.renderText(window, levelText, SCREEN_WIDTH - 150, 20);
+        // Level indicator with bomb warning
+        string levelText = "LEVEL 2 - BOMB!";
+        a.renderText(window, levelText, SCREEN_WIDTH - 200, 20);
     }
 }

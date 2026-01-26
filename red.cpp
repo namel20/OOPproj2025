@@ -13,6 +13,8 @@ Red::Red()
         /*level1Max*/ 893,
         /*speed*/ 2)
 {
+    moverRect.width = 20;
+    moverRect.height = 20;
 }
 
 void Red::resetLevel1()
@@ -50,4 +52,7 @@ void Red::setLevel2Position(int x, int y)
     moverRect.left = x;
     moverRect.top = y;
     movingPositive = true; // Initialize direction
+}
+void Red::resetLevel3() {
+    resetLevel2();  // Same as Level 2
 }

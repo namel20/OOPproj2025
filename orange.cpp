@@ -11,6 +11,8 @@ Orange::Orange()
         /*level1Max*/ 893,
         /*speed*/ 2)
 {
+    moverRect.width = 20;
+    moverRect.height = 20;
 }
 
 void Orange::resetLevel1()
@@ -48,4 +50,8 @@ void Orange::setLevel2Position(int x, int y)
     moverRect.left = x;
     moverRect.top = y;
     movingPositive = true; // Initialize direction
+}
+
+void Orange::resetLevel3() {
+    resetLevel2();  // Same as Level 2
 }

@@ -23,6 +23,8 @@ public:
     // level-specific resets implemented by each ghost
     virtual void resetLevel1() = 0;
     virtual void resetLevel2() = 0;
+    virtual void resetLevel3() = 0;
+      //virtual void resetLevel3() { resetLevel2(); }  // DEFAULT IMPLEMENTATION
 
     // Set Level 2 position (for spacing logic in Level2.cpp)
     virtual void setLevel2Position(int x, int y);

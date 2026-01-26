@@ -11,6 +11,8 @@ Blue::Blue()
         /*level1Max*/ 376,
         /*speed*/ 2)
 {
+    moverRect.width = 20;
+    moverRect.height = 20;
 }
 
 void Blue::resetLevel1()
@@ -41,4 +43,8 @@ void Blue::resetLevel2()
 
     moverRect.left = minX + (std::rand() % std::max(1, maxX - minX + 1));
     moverRect.top  = minY + (std::rand() % std::max(1, maxY - minY + 1));
+}
+
+void Blue::resetLevel3() {
+    resetLevel2();  // Same as Level 2
 }

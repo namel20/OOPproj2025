@@ -11,6 +11,8 @@ Purple::Purple()
         /*level1Max*/ 893,
         /*speed*/ 2)
 {
+    moverRect.width = 20;
+    moverRect.height = 20;
 }
 
 void Purple::resetLevel1()
@@ -41,4 +43,7 @@ void Purple::resetLevel2()
 
     moverRect.left = minX + (std::rand() % std::max(1, maxX - minX + 1));
     moverRect.top  = minY + (std::rand() % std::max(1, maxY - minY + 1));
+}
+void Purple::resetLevel3() {
+    resetLevel2();  // Same as Level 2
 }
